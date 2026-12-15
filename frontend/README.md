@@ -28,7 +28,7 @@ treasurer), 0970000003 (Carol, member) and 0970000004 (Dan, chairperson). The sh
 | `npm run lint` | Lint (oxlint) |
 | `npm run build` | Type-check and build to `dist/`, including the service worker |
 
-## What is in this first version
+## Screens
 
 | Screen | |
 |---|---|
@@ -40,6 +40,13 @@ treasurer), 0970000003 (Carol, member) and 0970000004 (Dan, chairperson). The sh
 | Pay | Record a mobile money, bank or cash payment with an optional receipt; list of my payments and their status |
 | Chat | Live group chat, announcements for the committee, reporting, and hide/restore for moderators |
 | Members | Member list; invitation codes and approving requests for officers |
+| My loans | How much the group can lend, asking for a loan, withdrawing a request, loans and what is still owed |
+| Share-out | A member's own statement (savings, share of earnings, loan deductions) and confirming the payout arrived |
+| Manage (committee only) | Hub of the tasks each role may do, with counts of what is waiting |
+| Check payments | Treasurer's queue: open the receipt, split the payment between savings periods, loan interest and loan repayment (suggested, must add up exactly), verify, or reject with a reason |
+| Loans (committee) | Lending capacity and how it is worked out; approve (any amount) or decline requests; record payouts; cancel |
+| Rules, cycle and periods | Edit and publish rule versions; create and start a cycle; close periods one by one, which charges interest; start closing the cycle |
+| Share-out (committee) | Prepare or recalculate; approvals from other officers; every member's breakdown; record payouts; complete the cycle |
 | Notifications | Live bell with unread count; list; mark as read |
 | Settings | In-app and SMS notification choices, sign out, sign out on every device |
 
@@ -48,8 +55,10 @@ treasurer), 0970000003 (Carol, member) and 0970000004 (Dan, chairperson). The sh
 - `src/api/client.ts`: every request. Sends the CSRF token on writes, turns the backend's error format into
   `ApiError` (with per-field messages), and sends an `Idempotency-Key` on payments so a retried tap cannot
   record the same money twice.
-- `src/lib/money.ts`: amounts stay exact strings from the API to the screen. They are never turned into
-  floating-point numbers.
+- `src/lib/money.ts`: amounts stay exact strings from the API to the screen. Where the app must add them
+  (splitting a payment), it works in whole ngwee, never floating-point numbers.
+- The committee's screens appear only for roles whose permissions allow them. That is a convenience: the
+  backend checks every action itself.
 - `src/lib/socket.ts`: WebSockets that reconnect with backoff after a dropped mobile connection, and
   stop when the server ends access (4401 signed out, 4403 no longer a member).
 - Chat shows a message straight away and confirms it when the server stores it. Each message carries a
@@ -62,9 +71,9 @@ treasurer), 0970000003 (Carol, member) and 0970000004 (Dan, chairperson). The sh
 
 ## Not built yet
 
-- Officer workflows: verifying payments, loan approval and payout, closing periods, share-out, publishing
-  rules and starting cycles. The backend supports all of these; the screens do not exist yet.
-- Loan applications for members.
+- Savings declarations for groups where members choose their amount each period, and the committee's view of them.
+- Reversing a verified payment, group expenses, the ledger, and the audit log. The backend supports these.
+- Member roles: assigning treasurer, chairperson and the other roles from the app.
 - Offline queueing of payments recorded without a connection.
 - Translations (Bemba, Nyanja, Tonga, Lozi).
 - Proper PNG app icons for older Android versions (an SVG icon is used now).

@@ -184,7 +184,8 @@ defaults are:
 - **The assistant (chatbot):** planned SDD phases.
 - **Subscriptions and plan entitlements:** basic vs paid.
 - **Platform administration:** staff roles, MFA, support tickets, privileged access logging.
-- **Officer screens in the web app** (the first version of the React app is in `frontend/`).
+- **Web app screens for the rest of the API:** savings declarations, expenses, payment reversal, the
+  ledger, the audit log and role assignment (`frontend/README.md` lists what the web app has).
 - **A real SMS gateway adapter.**
 - **Late-payment penalties** (OD-08) and **fees**.
 - **Member exit during a cycle** (OD-12). Members with open loans cannot leave or be removed yet.
