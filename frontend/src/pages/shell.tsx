@@ -70,7 +70,7 @@ export function AppTopBarActions() {
   )
 }
 
-export function GroupTabs({ groupId }: { groupId: string }) {
+export function GroupTabs({ groupId, showManage = false }: { groupId: string; showManage?: boolean }) {
   const base = `/groups/${groupId}`
   return (
     <div className="tabs">
@@ -79,6 +79,7 @@ export function GroupTabs({ groupId }: { groupId: string }) {
         <NavLink to={`${base}/pay`}><Icon icon={Icons.pay} size={24} />Pay</NavLink>
         <NavLink to={`${base}/chat`}><Icon icon={Icons.chat} size={24} />Chat</NavLink>
         <NavLink to={`${base}/members`}><Icon icon={Icons.members} size={24} />Members</NavLink>
+        {showManage && <NavLink to={`${base}/manage`}><Icon icon={Icons.manage} size={24} />Manage</NavLink>}
       </nav>
     </div>
   )

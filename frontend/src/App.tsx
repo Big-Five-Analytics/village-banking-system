@@ -1,10 +1,16 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 
 import { useAuth } from './auth/AuthContext'
 import { ErrorNote, Loading } from './components/ui'
 import { LegalUpdatePage, RegisterPage, ResetPasswordPage, SignInPage, VerifyPhonePage } from './pages/auth'
 import { ChatPage } from './pages/chat'
+import { DeclarePage, ManageDeclarationsPage } from './pages/declarations'
 import { GroupHomePage, MembersPage, PayPage } from './pages/group'
+import { ManageLoansPage, MyLoansPage } from './pages/loans'
+import { ManageCyclePage, ManageHomePage } from './pages/manage'
+import { ReviewPaymentsPage } from './pages/review'
+import { ShareOutPage } from './pages/shareout'
 import { CreateGroupPage, GroupsPage, JoinGroupPage } from './pages/groups'
 import { NotificationsPage, SettingsPage } from './pages/notifications'
 import { NotificationsLive } from './pages/shell'
@@ -38,8 +44,20 @@ function SignedIn() {
   )
 }
 
+/** A new page starts at the top, as on any website; the browser restores position on Back. */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  // Braces matter: newer browsers return a Promise from scrollTo, and an effect may only return a clean-up function.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route element={<PublicOnly />}>
         <Route path="/signin" element={<SignInPage />} />
@@ -55,10 +73,19 @@ export default function App() {
         <Route path="/groups/:groupId/pay" element={<PayPage />} />
         <Route path="/groups/:groupId/chat" element={<ChatPage />} />
         <Route path="/groups/:groupId/members" element={<MembersPage />} />
+        <Route path="/groups/:groupId/loans" element={<MyLoansPage />} />
+        <Route path="/groups/:groupId/declare" element={<DeclarePage />} />
+        <Route path="/groups/:groupId/manage/declarations" element={<ManageDeclarationsPage />} />
+        <Route path="/groups/:groupId/shareout" element={<ShareOutPage />} />
+        <Route path="/groups/:groupId/manage" element={<ManageHomePage />} />
+        <Route path="/groups/:groupId/manage/payments" element={<ReviewPaymentsPage />} />
+        <Route path="/groups/:groupId/manage/loans" element={<ManageLoansPage />} />
+        <Route path="/groups/:groupId/manage/cycle" element={<ManageCyclePage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   )
 }

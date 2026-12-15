@@ -21,3 +21,21 @@ export function parseAmount(input: string): string | null {
   if (/^0+(\.0+)?$/.test(cleaned)) return null
   return cleaned
 }
+
+/** Exact arithmetic on decimal strings via whole cents (integers), never floating point. */
+export function toCents(amount: string | null | undefined): number {
+  const match = /^(-?)(\d+)(?:\.(\d{0,2}))?$/.exec(String(amount ?? '').trim())
+  if (!match) return 0
+  const cents = Number(match[2]) * 100 + Number((match[3] ?? '').padEnd(2, '0') || '0')
+  return match[1] ? -cents : cents
+}
+
+export function fromCents(cents: number): string {
+  const sign = cents < 0 ? '-' : ''
+  const abs = Math.abs(Math.round(cents))
+  return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`
+}
+
+export function sumMoney(amounts: (string | null | undefined)[]): string {
+  return fromCents(amounts.reduce((total, a) => total + toCents(a), 0))
+}

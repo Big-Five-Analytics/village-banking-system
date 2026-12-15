@@ -7,7 +7,34 @@ import type { AppNotification, NotificationPreference } from '../api/types'
 import { useAuth, useUser } from '../auth/AuthContext'
 import { CATEGORY_ICONS, Icon, Icons } from '../components/icons'
 import { ErrorNote, Loading, TopBar, formatDate, formatTime } from '../components/ui'
+import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../lib/theme'
 import { useLiveNotifications } from './shell'
+
+const THEME_OPTIONS: [ThemeChoice, string, typeof Icons.phone][] = [
+  ['system', 'Match my phone', Icons.phone],
+  ['light', 'Light', Icons.light],
+  ['dark', 'Dark', Icons.dark],
+]
+
+function AppearanceCard() {
+  const choice = useThemeChoice()
+  return (
+    <fieldset className="card" style={{ margin: '0 0 1rem' }}>
+      <legend className="visually-hidden">Appearance</legend>
+      <h2 aria-hidden="true">Appearance</h2>
+      <div className="segmented" role="radiogroup" aria-label="Appearance">
+        {THEME_OPTIONS.map(([value, label, icon]) => (
+          <label key={value} className={choice === value ? 'selected' : ''}>
+            <input type="radio" name="theme" value={value} checked={choice === value} onChange={() => setThemeChoice(value)} className="visually-hidden" />
+            <Icon icon={icon} size={20} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+      <p className="muted small" style={{ margin: '0.6rem 0 0' }}>Dark is easier on the eyes at night and uses less battery on many phones. Saved on this device only.</p>
+    </fieldset>
+  )
+}
 
 interface NotificationList {
   unread_count: number
@@ -118,6 +145,8 @@ export function SettingsPage() {
           <h2>{user.full_name}</h2>
           <p className="muted" style={{ margin: 0 }}>{user.phone} · {user.phone_verified ? 'verified' : 'not verified'}</p>
         </div>
+
+        <AppearanceCard />
 
         <div className="card">
           <h2>Notifications</h2>

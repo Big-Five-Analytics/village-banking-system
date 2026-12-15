@@ -7,8 +7,17 @@ import type { Cycle, Group, MemberPosition, MembershipRequest, Obligation, Payme
 import { Icon, Icons } from '../components/icons'
 import { ErrorNote, Field, Loading, StatusPill, TextField, TopBar, fieldError, formatDate } from '../components/ui'
 import { formatMoney, parseAmount } from '../lib/money'
+import { DeclarePrompt } from './declarations'
 import { AppTopBarActions, GroupTabs } from './shell'
 import { rolesLabel } from './groups'
+
+/** Permissions that make someone part of the committee, who gets the Manage tab. */
+const OFFICER_PERMS = ['manage_rules', 'manage_cycles', 'verify_payments', 'approve_loans', 'record_disbursements',
+  'assess_interest', 'prepare_shareout', 'approve_shareout', 'record_shareout_payments']
+
+export function isOfficer(group: Group | undefined): boolean {
+  return Boolean(group?.my_permissions.some((p) => OFFICER_PERMS.includes(p)))
+}
 
 export function useGroupId(): string {
   return useParams<{ groupId: string }>().groupId!
@@ -30,11 +39,11 @@ export function useCurrentCycle(groupId: string) {
   })
 }
 
-function GroupFrame({ groupId, title, children }: { groupId: string; title?: string; children: React.ReactNode }) {
+export function GroupFrame({ groupId, title, back = '/', children }: { groupId: string; title?: string; back?: string; children: React.ReactNode }) {
   const group = useGroup(groupId)
   return (
     <div className="app">
-      <TopBar title={title ?? group.data?.name ?? 'Group'} back="/" right={<AppTopBarActions />} />
+      <TopBar title={title ?? group.data?.name ?? 'Group'} back={back} right={<AppTopBarActions />} />
       <main className="page">
         <ErrorNote error={group.error} />
         {group.data?.status && group.data.status !== 'active' && (
@@ -42,7 +51,7 @@ function GroupFrame({ groupId, title, children }: { groupId: string; title?: str
         )}
         {children}
       </main>
-      <GroupTabs groupId={groupId} />
+      <GroupTabs groupId={groupId} showManage={isOfficer(group.data)} />
     </div>
   )
 }
@@ -118,6 +127,8 @@ function MySummary({ groupId, cycle }: { groupId: string; cycle: Cycle }) {
         </div>
       )}
 
+      <DeclarePrompt groupId={groupId} cycle={cycle} />
+
       <div className="card">
         <div className="split">
           <h2>What I owe</h2>
@@ -137,6 +148,29 @@ function MySummary({ groupId, cycle }: { groupId: string; cycle: Cycle }) {
               </div>
             </li>
           ))}
+        </ul>
+      </div>
+
+      <div className="card flush">
+        <ul className="list">
+          {cycle.configuration.model_type === 'pooled_lending' && (
+            <li>
+              <Link to={`/groups/${groupId}/loans`} className="task-link">
+                <span className="icon-tile"><Icon icon={Icons.loan} /></span>
+                <span className="row-main"><span className="row-title">My loans</span></span>
+                <Icon icon={Icons.chevron} size={20} className="muted" />
+              </Link>
+            </li>
+          )}
+          {(cycle.status === 'closing' || cycle.status === 'completed') && (
+            <li>
+              <Link to={`/groups/${groupId}/shareout`} className="task-link">
+                <span className="icon-tile"><Icon icon={Icons.shareout} /></span>
+                <span className="row-main"><span className="row-title">My share-out</span></span>
+                <Icon icon={Icons.chevron} size={20} className="muted" />
+              </Link>
+            </li>
+          )}
         </ul>
       </div>
     </>
@@ -177,7 +211,7 @@ export function GroupHomePage() {
 
 // --- Payments -------------------------------------------------------------------------------------
 
-const PROVIDERS = [
+export const PROVIDERS = [
   ['mtn_momo', 'MTN Mobile Money'], ['airtel_money', 'Airtel Money'], ['zamtel_kwacha', 'Zamtel Kwacha'],
   ['bank_transfer', 'Bank transfer'], ['cash', 'Cash'], ['other', 'Other'],
 ] as const
@@ -186,7 +220,7 @@ const PAYMENT_FIELDS = ['amount', 'payment_date', 'provider_reference', 'evidenc
 const EVIDENCE_TYPES ='image/jpeg,image/png,application/pdf'
 const MAX_EVIDENCE_BYTES = 5 * 1024 * 1024
 
-function today(): string {
+export function today(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }

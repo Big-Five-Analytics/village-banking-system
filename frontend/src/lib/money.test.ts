@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatMoney, parseAmount } from './money'
+import { formatMoney, fromCents, parseAmount, sumMoney, toCents } from './money'
 
 describe('formatMoney', () => {
   it('formats kwacha from exact strings without floating point', () => {
@@ -30,5 +30,15 @@ describe('parseAmount', () => {
     expect(parseAmount('-5')).toBeNull()
     expect(parseAmount('1.234')).toBeNull()
     expect(parseAmount('abc')).toBeNull()
+  })
+})
+
+describe('cent arithmetic', () => {
+  it('adds exactly where floating point would not', () => {
+    expect(sumMoney(['0.10', '0.20'])).toBe('0.30')
+    expect(sumMoney(['1500.05', '-0.05', '200'])).toBe('1700.00')
+    expect(toCents('12.5')).toBe(1250)
+    expect(fromCents(-705)).toBe('-7.05')
+    expect(toCents('')).toBe(0)
   })
 })

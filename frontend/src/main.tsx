@@ -7,6 +7,10 @@ import App from './App'
 import { ApiError } from './api/client'
 import { AuthProvider, isGateError } from './auth/AuthContext'
 import './index.css'
+import { applyTheme, watchSystemTheme } from './lib/theme'
+
+applyTheme()
+watchSystemTheme()
 
 // If any request finds the session ended or new terms to accept, re-check who is signed in;
 // the router then shows the sign-in page or the terms page.

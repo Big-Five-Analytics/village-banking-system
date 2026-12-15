@@ -156,3 +156,126 @@ export interface NotificationPreference {
   sms: boolean
   sms_available: boolean
 }
+
+// --- Officer workflows ------------------------------------------------------------------------------
+
+export type RuleConfig = Record<string, string | number | boolean>
+
+export interface RuleVersion {
+  id: string
+  version_number: number
+  status: 'draft' | 'published' | string
+  configuration: RuleConfig
+  published_at: string | null
+}
+
+export interface PaymentForReview extends Payment {
+  membership_id: string
+  member_name: string
+  has_evidence: boolean
+  note: string
+  receiving_account: string
+}
+
+export interface FullObligation extends Obligation {
+  membership_id: string
+  period_id: string
+}
+
+export interface MemberLoan extends Loan {
+  application_id: string
+  membership_id: string
+  member_name: string
+  interest_method: string
+  interest_rate_percent: string
+  term_periods: number
+  approved_at: string | null
+  disbursed_at: string | null
+  carried_forward: boolean
+  interest_charged: string
+}
+
+export interface LoanApplication {
+  id: string
+  membership_id: string
+  member_name: string
+  requested_amount: string
+  term_periods: number
+  purpose: string
+  status: 'submitted' | 'approved' | 'rejected' | 'withdrawn' | string
+  decisions: { approver: string; decision: string; approved_amount: string | null; reason: string; at: string }[]
+  loan_id: string | null
+  created_at: string
+}
+
+export interface LendingCapacity {
+  available: string
+  lending_enabled: boolean
+  verified_savings?: string
+  ceiling_percent?: string
+  ceiling?: string
+  outstanding_principal?: string
+  approved_undisbursed?: string
+  pending_applications?: string
+  exposure?: string
+  recorded_cash?: string
+  protected_reserve?: string
+  cash_available?: string
+}
+
+export interface ShareOutStatement {
+  id: string
+  membership_id: string
+  member_name: string
+  savings: string
+  surplus_share: string
+  gross: string
+  principal_owed: string
+  interest_owed: string
+  interest_offset: string
+  principal_offset: string
+  net_payable: string
+  residual_principal: string
+  residual_interest: string
+  payout: { amount: string; provider: string; reference: string; paid_on: string; confirmed: boolean } | null
+}
+
+export interface ShareOutBatch {
+  id: string
+  version: number
+  status: 'draft' | 'approved' | 'superseded' | string
+  interest_income: string
+  expenses: string
+  surplus: string
+  surplus_distributed: string
+  surplus_retained: string
+  total_savings: string
+  total_net_payable: string
+  total_residual_debt: string
+  approvals: { approver: string; at: string }[]
+  approved_at: string | null
+  statements: ShareOutStatement[]
+}
+
+/** A member's plan for one period. It never moves money; under variable or minimum savings it sets what is due. */
+export interface Declaration {
+  id: string
+  period: string
+  declared_savings: string
+  requested_borrowing: string
+  planned_principal: string
+  planned_interest: string
+  revision: number
+  updated_at: string
+}
+
+export interface MemberDeclaration extends Declaration {
+  member_name: string
+  membership_id: string
+}
+
+export interface PeriodDeclarations {
+  period: Period
+  declarations: MemberDeclaration[]
+  totals: { declared_savings: string; requested_borrowing: string }
+}
