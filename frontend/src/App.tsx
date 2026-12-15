@@ -5,6 +5,7 @@ import { useAuth } from './auth/AuthContext'
 import { ErrorNote, Loading } from './components/ui'
 import { LegalUpdatePage, RegisterPage, ResetPasswordPage, SignInPage, VerifyPhonePage } from './pages/auth'
 import { ChatPage } from './pages/chat'
+import { DeclarePage, ManageDeclarationsPage } from './pages/declarations'
 import { GroupHomePage, MembersPage, PayPage } from './pages/group'
 import { ManageLoansPage, MyLoansPage } from './pages/loans'
 import { ManageCyclePage, ManageHomePage } from './pages/manage'
@@ -73,6 +74,8 @@ export default function App() {
         <Route path="/groups/:groupId/chat" element={<ChatPage />} />
         <Route path="/groups/:groupId/members" element={<MembersPage />} />
         <Route path="/groups/:groupId/loans" element={<MyLoansPage />} />
+        <Route path="/groups/:groupId/declare" element={<DeclarePage />} />
+        <Route path="/groups/:groupId/manage/declarations" element={<ManageDeclarationsPage />} />
         <Route path="/groups/:groupId/shareout" element={<ShareOutPage />} />
         <Route path="/groups/:groupId/manage" element={<ManageHomePage />} />
         <Route path="/groups/:groupId/manage/payments" element={<ReviewPaymentsPage />} />

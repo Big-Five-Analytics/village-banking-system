@@ -40,15 +40,17 @@ treasurer), 0970000003 (Carol, member) and 0970000004 (Dan, chairperson). The sh
 | Pay | Record a mobile money, bank or cash payment with an optional receipt; list of my payments and their status |
 | Chat | Live group chat, announcements for the committee, reporting, and hide/restore for moderators |
 | Members | Member list; invitation codes and approving requests for officers |
+| Declare savings | Before each period's deadline: what I will save, borrow and repay. Sets what is owed when the group lets members choose their amount; can be changed until the deadline if the group allows. A prompt on the home page shows while one is due. |
 | My loans | How much the group can lend, asking for a loan, withdrawing a request, loans and what is still owed |
 | Share-out | A member's own statement (savings, share of earnings, loan deductions) and confirming the payout arrived |
 | Manage (committee only) | Hub of the tasks each role may do, with counts of what is waiting |
 | Check payments | Treasurer's queue: open the receipt, split the payment between savings periods, loan interest and loan repayment (suggested, must add up exactly), verify, or reject with a reason |
+| Declarations (committee) | Each period's declarations with totals, who changed theirs, and who has not declared |
 | Loans (committee) | Lending capacity and how it is worked out; approve (any amount) or decline requests; record payouts; cancel |
 | Rules, cycle and periods | Edit and publish rule versions; create and start a cycle; close periods one by one, which charges interest; start closing the cycle |
 | Share-out (committee) | Prepare or recalculate; approvals from other officers; every member's breakdown; record payouts; complete the cycle |
 | Notifications | Live bell with unread count; list; mark as read |
-| Settings | In-app and SMS notification choices, sign out, sign out on every device |
+| Settings | Light, dark or match the phone; in-app and SMS notification choices; sign out, sign out on every device |
 
 ## How it is built
 
@@ -67,11 +69,13 @@ treasurer), 0970000003 (Carol, member) and 0970000004 (Dan, chairperson). The sh
 - Data is fetched and cached with TanStack Query. When any request finds the session ended or new terms to
   accept, the app returns to sign-in or the terms page. Signing in or out clears the previous person's
   cached data.
+- Light and dark themes come from one set of colour variables in `src/index.css`; dark only swaps their
+  values. The choice is kept on the device (`src/lib/theme.ts`) and applied in `index.html` before the
+  first paint, so a dark screen never flashes white.
 - The service worker caches only the app shell. Balances, payments and chat always come from the server.
 
 ## Not built yet
 
-- Savings declarations for groups where members choose their amount each period, and the committee's view of them.
 - Reversing a verified payment, group expenses, the ledger, and the audit log. The backend supports these.
 - Member roles: assigning treasurer, chairperson and the other roles from the app.
 - Offline queueing of payments recorded without a connection.

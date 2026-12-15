@@ -69,6 +69,10 @@ export function ManageHomePage() {
             <Task to={`${m}/payments`} icon={Icons.verify} title="Check payments" count={payments.data?.length}
               detail="Confirm members' payments against the mobile money or bank statement" />
           )}
+          {perms.has('view_member_finances') && (
+            <Task to={`${m}/declarations`} icon={Icons.declare} title="Declarations"
+              detail="What each member plans to save, borrow and repay each period" />
+          )}
           {(perms.has('approve_loans') || perms.has('record_disbursements')) && (
             <Task to={`${m}/loans`} icon={Icons.loan} title="Loans" count={(applications.data?.length ?? 0) + toPayOut}
               detail="Decide loan requests, record payouts, see what is owed" />

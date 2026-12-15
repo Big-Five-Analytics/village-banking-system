@@ -257,10 +257,25 @@ export interface ShareOutBatch {
   statements: ShareOutStatement[]
 }
 
+/** A member's plan for one period. It never moves money; under variable or minimum savings it sets what is due. */
 export interface Declaration {
   id: string
   period: string
   declared_savings: string
   requested_borrowing: string
+  planned_principal: string
+  planned_interest: string
   revision: number
+  updated_at: string
+}
+
+export interface MemberDeclaration extends Declaration {
+  member_name: string
+  membership_id: string
+}
+
+export interface PeriodDeclarations {
+  period: Period
+  declarations: MemberDeclaration[]
+  totals: { declared_savings: string; requested_borrowing: string }
 }

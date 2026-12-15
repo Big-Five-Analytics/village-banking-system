@@ -5,8 +5,9 @@
  */
 import {
   ArrowLeft, Bell, CalendarClock, CalendarCheck, Check, ChevronRight, ClipboardCheck, CreditCard, Eye, EyeOff,
-  FileText, Flag, HandCoins, House, KeyRound, Landmark, LogOut, Megaphone, MessageCircle, PiggyBank, Plus, Scale,
-  SendHorizontal, Settings, ShieldExclamationPoint, Ticket, UserPlus, Users, Wallet, WifiOff, X, type LucideIcon,
+  FileText, Flag, HandCoins, House, KeyRound, Landmark, LogOut, Megaphone, MessageCircle, Moon, NotebookPen,
+  PiggyBank, Plus, Scale, SendHorizontal, Settings, ShieldExclamationPoint, Smartphone, Sun, Ticket, UserPlus, Users,
+  Wallet, WifiOff, X, type LucideIcon,
 } from 'lucide-react'
 
 export const STROKE = 1.75
@@ -43,6 +44,10 @@ export const Icons = {
   shareout: PiggyBank,
   ledger: Landmark,
   receipt: FileText,
+  declare: NotebookPen,
+  phone: Smartphone,
+  light: Sun,
+  dark: Moon,
 } satisfies Record<string, LucideIcon>
 
 /** One icon per notification category (apps/notifications/models.py Category). */

@@ -184,7 +184,7 @@ defaults are:
 - **The assistant (chatbot):** planned SDD phases.
 - **Subscriptions and plan entitlements:** basic vs paid.
 - **Platform administration:** staff roles, MFA, support tickets, privileged access logging.
-- **Web app screens for the rest of the API:** savings declarations, expenses, payment reversal, the
+- **Web app screens for the rest of the API:** expenses, payment reversal, the
   ledger, the audit log and role assignment (`frontend/README.md` lists what the web app has).
 - **A real SMS gateway adapter.**
 - **Late-payment penalties** (OD-08) and **fees**.

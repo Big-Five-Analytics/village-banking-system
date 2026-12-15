@@ -7,6 +7,7 @@ import type { Cycle, Group, MemberPosition, MembershipRequest, Obligation, Payme
 import { Icon, Icons } from '../components/icons'
 import { ErrorNote, Field, Loading, StatusPill, TextField, TopBar, fieldError, formatDate } from '../components/ui'
 import { formatMoney, parseAmount } from '../lib/money'
+import { DeclarePrompt } from './declarations'
 import { AppTopBarActions, GroupTabs } from './shell'
 import { rolesLabel } from './groups'
 
@@ -125,6 +126,8 @@ function MySummary({ groupId, cycle }: { groupId: string; cycle: Cycle }) {
           )}
         </div>
       )}
+
+      <DeclarePrompt groupId={groupId} cycle={cycle} />
 
       <div className="card">
         <div className="split">

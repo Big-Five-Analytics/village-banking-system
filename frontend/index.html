@@ -7,6 +7,15 @@
     <meta name="theme-color" content="#1f6f50" />
     <meta name="description" content="Savings group records, loans, share-out and chat" />
     <title>VillageCycle</title>
+    <script>
+      // Apply the saved light/dark choice before the first paint (see src/lib/theme.ts).
+      try {
+        var choice = localStorage.getItem('vc-theme')
+        var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1b5f45')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
