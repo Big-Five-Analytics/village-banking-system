@@ -191,6 +191,7 @@ class PasswordResetConfirmView(APIView):
             user.session_version += 1  # sign out every existing session
             user.save(update_fields=["password", "session_version"])
             record(user, "account.password_reset", user, request=request)
+            services.close_live_connections(user)
         return Response(status=204)
 
 

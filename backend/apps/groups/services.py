@@ -7,6 +7,8 @@ from django.utils.crypto import salted_hmac
 
 from apps.audit.services import record
 from apps.common.exceptions import Conflict, DomainError, NotFound
+from apps.common.realtime import publish, revoke_channel
+from apps.notifications import events
 
 from .models import Group, GroupMembership, InvitationCode, MembershipRequest, Role, RoleAssignment
 
@@ -102,6 +104,7 @@ def submit_membership_request(user, group_id, code: str, *, message: str = "", r
         conditions_accepted_at=timezone.now(),
     )
     record(user, "membership_request.submitted", membership_request, group=group, request=request)
+    events.membership_request_submitted(membership_request)
     return membership_request
 
 
@@ -125,6 +128,7 @@ def decide_membership_request(req_id, group, actor, *, approve: bool, reason: st
         membership = GroupMembership.objects.create(group=group, user=req.user)
         record(actor, "membership.activated", membership, group=group, request=request, via_request=str(req.id))
     record(actor, f"membership_request.{req.status}", req, group=group, reason=reason, request=request)
+    events.membership_request_decided(req)
     return req
 
 
@@ -180,3 +184,6 @@ def end_membership(membership, actor, *, status: str, reason: str = "", request=
     membership.end_reason = reason
     membership.save(update_fields=["status", "left_at", "end_reason"])
     record(actor, f"membership.{status}", membership, group=membership.group, reason=reason, request=request)
+    events.membership_ended(membership, reason)
+    # Close the member's open chat sockets: access ends with the membership (FR-CHAT-006).
+    publish(revoke_channel(membership.group_id, membership.user_id), "access.revoked", {})

@@ -25,6 +25,8 @@ api_v1 = [
     path("", include("apps.loans.urls")),
     path("", include("apps.shareouts.urls")),
     path("", include("apps.ledger.urls")),
+    path("", include("apps.chat.urls")),
+    path("", include("apps.notifications.urls")),
 ]
 
 urlpatterns = [

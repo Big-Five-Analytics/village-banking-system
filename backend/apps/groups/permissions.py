@@ -34,23 +34,26 @@ class Perm(StrEnum):
     VIEW_MEMBER_FINANCES = "view_member_finances"
     VIEW_MEMBER_CONTACTS = "view_member_contacts"
     VIEW_AUDIT = "view_audit"
+    POST_ANNOUNCEMENTS = "post_announcements"
+    MODERATE_CHAT = "moderate_chat"
 
 
 ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
     Role.ADMINISTRATOR: frozenset({
         Perm.MANAGE_GROUP, Perm.MANAGE_INVITATIONS, Perm.REVIEW_MEMBERSHIP, Perm.MANAGE_MEMBERS,
         Perm.MANAGE_ROLES, Perm.MANAGE_RULES, Perm.MANAGE_CYCLES, Perm.VIEW_MEMBER_CONTACTS,
+        Perm.POST_ANNOUNCEMENTS, Perm.MODERATE_CHAT,
     }),
     Role.CHAIRPERSON: frozenset({
         Perm.APPROVE_LOANS, Perm.APPROVE_SHAREOUT, Perm.REVIEW_MEMBERSHIP, Perm.VIEW_LEDGER,
-        Perm.VIEW_MEMBER_FINANCES, Perm.VIEW_MEMBER_CONTACTS,
+        Perm.VIEW_MEMBER_FINANCES, Perm.VIEW_MEMBER_CONTACTS, Perm.POST_ANNOUNCEMENTS, Perm.MODERATE_CHAT,
     }),
     Role.TREASURER: frozenset({
         Perm.VERIFY_PAYMENTS, Perm.RECORD_DISBURSEMENTS, Perm.RECORD_EXPENSES, Perm.ASSESS_INTEREST,
         Perm.REVERSE_TRANSACTIONS, Perm.PREPARE_SHAREOUT, Perm.RECORD_SHAREOUT_PAYMENTS, Perm.VIEW_LEDGER,
         Perm.VIEW_MEMBER_FINANCES,
     }),
-    Role.SECRETARY: frozenset({Perm.VIEW_MEMBER_CONTACTS}),
+    Role.SECRETARY: frozenset({Perm.VIEW_MEMBER_CONTACTS, Perm.POST_ANNOUNCEMENTS, Perm.MODERATE_CHAT}),
     # Auditors read; they never change records.
     Role.AUDITOR: frozenset({Perm.VIEW_LEDGER, Perm.VIEW_MEMBER_FINANCES, Perm.VIEW_AUDIT}),
     Role.MEMBER: frozenset(),
@@ -62,6 +65,20 @@ def permissions_for(membership: GroupMembership) -> frozenset[Perm]:
     for role in membership.roles:
         perms |= ROLE_PERMISSIONS.get(role, frozenset())
     return frozenset(perms)
+
+
+def members_with(group, perm: Perm) -> list[GroupMembership]:
+    """Active memberships whose roles grant perm, e.g. everyone who can verify payments."""
+    from django.db.models import Prefetch
+
+    from .models import RoleAssignment
+
+    memberships = (
+        GroupMembership.objects.filter(group=group, status=GroupMembership.Status.ACTIVE)
+        .select_related("user")
+        .prefetch_related(Prefetch("role_assignments", queryset=RoleAssignment.objects.filter(revoked_at__isnull=True)))
+    )
+    return [m for m in memberships if perm in permissions_for(m)]
 
 
 class GroupScopedView(APIView):

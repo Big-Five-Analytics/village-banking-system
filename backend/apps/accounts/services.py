@@ -60,3 +60,11 @@ def consume_code(phone: str, purpose: str, code: str) -> None:
 def revoke_all_sessions(user: User) -> None:
     User.objects.filter(pk=user.pk).update(session_version=F("session_version") + 1)
     user.refresh_from_db(fields=["session_version"])
+    close_live_connections(user)
+
+
+def close_live_connections(user: User) -> None:
+    """Open WebSockets authenticated before a session revocation are closed too, not only HTTP sessions."""
+    from apps.common.realtime import publish, user_channel
+
+    publish(user_channel(user.pk), "session.revoked", {})

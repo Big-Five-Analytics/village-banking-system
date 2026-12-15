@@ -30,6 +30,7 @@ from apps.cycles.services import lock_cycle, require_cycle_status
 from apps.ledger import services as ledger
 from apps.loans.models import Loan, LoanApplication
 from apps.loans.services import outstanding
+from apps.notifications import events
 from apps.payments.models import Payment
 
 from .models import ShareOutApproval, ShareOutBatch, ShareOutPayment, ShareOutStatement
@@ -173,6 +174,7 @@ def prepare_batch(cycle: SavingsCycle, actor, *, request=None) -> ShareOutBatch:
     ])
     record(actor, "shareout.prepared", batch, group=cycle.group, request=request, version=version,
            net_payable=batch.total_net_payable, hash=calc_hash)
+    events.shareout_prepared(batch)
     return batch
 
 
@@ -203,6 +205,7 @@ def approve_batch(group, batch_id, approver, *, request=None) -> ShareOutBatch:
     if batch.approvals.count() >= batch.inputs["shareout_approvals_required"]:
         _finalize(batch, cycle, approver)
         record(approver, "shareout.approved", batch, group=group, request=request, version=batch.version)
+        events.shareout_approved(batch)
     return batch
 
 
@@ -305,6 +308,7 @@ def record_payout(group, statement_id, actor, *, provider: str, reference: str, 
     )
     payout.save()
     record(actor, "shareout.payout_recorded", payout, group=group, request=request, amount=payout.amount)
+    events.payout_recorded(payout)
     return payout
 
 

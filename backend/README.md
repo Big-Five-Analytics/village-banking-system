@@ -2,7 +2,7 @@
 
 Django + Django REST Framework backend for VillageCycle, the savings-group platform described in the
 VillageCycle SRS and System Design Document (SDD). This release covers the SDD phases up to and including
-the end-of-cycle share-out. VillageCycle **records** money that moves outside the platform (mobile money,
+the end-of-cycle share-out, plus group chat and notifications. VillageCycle **records** money that moves outside the platform (mobile money,
 bank, cash). It never holds or moves funds.
 
 ## Run it
@@ -20,6 +20,7 @@ $env:VC_DEBUG = "true"
 - Health check: `GET http://127.0.0.1:8000/health/`
 - API root: `http://127.0.0.1:8000/api/v1/`
 - With `VC_DEBUG=true`, SMS codes are written to the console log instead of being sent.
+- `runserver` runs on Daphne (ASGI), so WebSockets work in development too.
 
 Run the tests:
 
@@ -42,6 +43,7 @@ Everything is set through `VC_*` environment variables (see `config/settings.py`
 | `VC_PRIVATE_MEDIA_ROOT` | `private_media/` | Payment evidence. Never served publicly. |
 | `VC_BEHIND_TLS_PROXY` | `false` | Trust `X-Forwarded-Proto` from the load balancer |
 | `VC_HSTS_SECONDS`, `VC_SSL_REDIRECT` | 30 days / on (production) | HTTPS enforcement |
+| `VC_REDIS_URL` | unset | e.g. `redis://localhost:6379/0`. Required in production once more than one server process runs, so live events reach every socket. Unset means an in-memory layer (single process only). |
 
 ## Layout
 
@@ -60,6 +62,8 @@ are in `services.py`.
 | `payments` | Payment submission with evidence, verification and allocation, rejection, reversal |
 | `loans` | Lending capacity, applications and approvals, disbursement, interest, repayment |
 | `shareouts` | Share-out calculation, committee approval, payouts, cycle completion |
+| `chat` | One private conversation per group, announcements, reporting and moderation |
+| `notifications` | In-app notifications from committed events, optional SMS, preferences, scheduled reminders |
 
 ## API overview (`/api/v1/`)
 
@@ -81,9 +85,30 @@ session cookie plus CSRF. A browser client calls `GET auth/csrf/` first and send
 | Loans | `…/cycles/{c}/lending-capacity/`, `…/cycles/{c}/loan-applications/`, `…/cycles/{c}/loans/`, `groups/{g}/loan-applications/{a}/approve/ \| reject/ \| withdraw/`, `groups/{g}/loans/{l}/[disburse/ \| cancel/]` |
 | Share-out | `…/cycles/{c}/shareout/`, `…/cycles/{c}/shareout/prepare/`, `groups/{g}/shareouts/{b}/approve/`, `groups/{g}/shareout-statements/{s}/payout/ \| confirm/` |
 | Ledger | `groups/{g}/ledger/trial-balance/`, `…/ledger/journal/`, `…/cycles/{c}/expenses/`, `groups/{g}/audit/` |
+| Chat | `groups/{g}/chat/messages/` (`?before=` / `?after=` / `?limit=`), `…/chat/announcements/`, `…/chat/read/`, `…/chat/messages/{m}/report/ \| hide/ \| restore/`, `…/chat/reports/`, `…/chat/reports/{r}/dismiss/` |
+| Notifications | `notifications/` (`?unread=true`, `?group=`), `notifications/unread-count/`, `notifications/read/`, `notifications/preferences/` |
 
 A group id in a URL is only a selector. Every group endpoint looks up the caller's own active membership,
 and if there is none it answers 404, so other groups cannot be probed.
+
+## Chat and notifications
+
+**WebSockets** (same session cookie; the browser's `Origin` must be an allowed host):
+
+| Socket | Client sends | Server sends |
+|---|---|---|
+| `/ws/groups/{g}/chat/` | `message.send`, `announcement.send` (`content`, `client_id`, `reply_to`), `read` (`message_id`), `ping` | `ready`, `message.created`, `message.hidden`, `message.restored`, `message.ack`, `error`, `access.revoked` |
+| `/ws/notifications/` | `ping` | `unread_count`, `notification` |
+
+Close codes: `4401` not signed in (or sessions revoked), `4403` not an active member of the group.
+
+- **Access follows membership.** It is checked on connect and again on every message. Removing a member closes their open chat sockets at once. "Log out everywhere" and password reset close every socket the user has open.
+- **No lost or doubled messages.** Messages are stored first and broadcast only after the transaction commits. A `client_id` makes a resend return the original message. A client that reconnects fetches `messages/?after=<last id seen>`. The REST endpoints also serve as the fallback when sockets are blocked.
+- **Moderation.** Any member can report a message. Administrators, chairpersons and secretaries can hide or restore it, with a required reason that is kept in a moderation record and the audit log. Other members see a placeholder; moderators still see the original.
+- **Notifications** are created in the same transaction as the event they describe (payment submitted or decided, loan decisions and payouts, interest charged, membership requests, share-out ready, approved and paid, announcements, reports). Pushing them live and sending SMS happen after commit, and a failed SMS is recorded without undoing anything.
+- **Chat notifications never contain message text.** Unread chat is collapsed into one notification per group ("3 new messages in …").
+- **Preferences.** Money, loan, membership and share-out notices are mandatory in the app; members can only add SMS for them. Chat notices can be turned off, and chat and moderation notices are never sent by SMS.
+- **Reminders.** Run `python manage.py send_reminders` once a day (cron or a scheduled task). It sends contribution due-soon (3 days ahead) and overdue reminders, declaration-deadline reminders and loan-due reminders. Each is sent once per stage, so running it twice is harmless.
 
 ## How the money works
 
@@ -153,7 +178,7 @@ defaults are:
 
 ## Not built yet
 
-- **Group chat and notifications:** Django Channels and Redis.
+- **Chat extras (SRS P1):** reactions, read receipts per message, search and attachments.
 - **The assistant (chatbot):** planned SDD phases.
 - **Subscriptions and plan entitlements:** basic vs paid.
 - **Platform administration:** staff roles, MFA, support tickets, privileged access logging.

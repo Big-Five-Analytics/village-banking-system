@@ -29,6 +29,7 @@ from apps.cycles import rules as rule_config
 from apps.cycles.models import CycleMember, CyclePeriod, SavingsCycle
 from apps.cycles.services import lock_cycle, require_cycle_status
 from apps.ledger import services as ledger
+from apps.notifications import events
 
 from .models import InterestAssessment, Loan, LoanApplication, LoanDecision, LoanDisbursement
 
@@ -111,6 +112,7 @@ def apply_for_loan(cycle_member: CycleMember, actor, *, amount, term_periods: in
         term_periods=term_periods, purpose=purpose,
     )
     record(actor, "loan.applied", application, group=cycle.group, request=request, amount=amount, term=term_periods)
+    events.loan_applied(application)
     return application
 
 
@@ -141,6 +143,7 @@ def decide_application(group, application_id, approver, *, approve: bool, amount
         application.decided_at = timezone.now()
         application.save(update_fields=["status", "decided_at"])
         record(approver, "loan.rejected", application, group=group, reason=reason, request=request)
+        events.loan_decided(application, None, reason)
         return application, None
 
     approved_amount = money(amount) if amount is not None else application.requested_amount
@@ -166,6 +169,7 @@ def decide_application(group, application_id, approver, *, approve: bool, amount
         term_periods=application.term_periods, approved_at=timezone.now(),
     )
     record(approver, "loan.approved", loan, group=group, request=request, principal=principal)
+    events.loan_decided(application, loan)
     return application, loan
 
 
@@ -235,6 +239,7 @@ def disburse_loan(group, loan_id, actor, *, provider: str, reference: str, disbu
     loan.due_date = _due_date(cycle, disbursed_on, loan.term_periods)
     loan.save(update_fields=["status", "disbursed_at", "due_date"])
     record(actor, "loan.disbursed", loan, group=group, request=request, amount=loan.principal, reference=reference)
+    events.loan_disbursed(loan)
     return loan
 
 
@@ -316,6 +321,8 @@ def close_period(cycle: SavingsCycle, period: CyclePeriod, actor, *, request=Non
                 actor=actor, entry_date=period.end_date,
             )
         assessment.save()
+        if amount > 0:
+            events.interest_charged(loan, period.number, amount)
         assessed.append({"loan_id": str(loan.pk), "basis": basis, "amount": amount})
     period.status = CyclePeriod.Status.CLOSED
     period.closed_at = timezone.now()

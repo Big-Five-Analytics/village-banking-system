@@ -24,6 +24,7 @@ ALLOWED_HOSTS = [h.strip() for h in (env("ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in (env("CSRF_TRUSTED_ORIGINS", "")).split(",") if o.strip()]
 
 INSTALLED_APPS = [
+    "daphne",  # ASGI server; makes `runserver` serve WebSockets too
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
@@ -39,7 +40,22 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.loans",
     "apps.shareouts",
+    "apps.notifications",
+    "apps.chat",
 ]
+
+# Real-time delivery (SDD 13). Redis in production so every server process shares one channel layer;
+# the in-memory layer only works within a single process and is for development and tests.
+REDIS_URL = env("REDIS_URL")
+CHANNEL_LAYERS = {
+    "default": (
+        {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {"hosts": [REDIS_URL]}}
+        if REDIS_URL
+        else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+    )
+}
+CHAT_MESSAGE_MAX_LENGTH = 2000
+CHAT_HISTORY_PAGE_SIZE = 50
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

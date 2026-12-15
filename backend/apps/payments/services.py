@@ -19,6 +19,7 @@ from apps.cycles.models import ContributionObligation, SavingsCycle
 from apps.cycles.services import lock_cycle, require_cycle_status
 from apps.ledger import services as ledger
 from apps.loans.models import Loan
+from apps.notifications import events
 
 from .models import Payment, PaymentAllocation, PaymentReview
 
@@ -78,6 +79,7 @@ def submit_payment(cycle_member, actor, *, provider, amount, payment_date, provi
                 evidence=evidence,
             )
             record(actor, "payment.submitted", payment, group=cycle.group, request=request, amount=amount)
+            events.payment_submitted(payment)
     except IntegrityError:
         raise Conflict("DUPLICATE_REFERENCE", "A payment with this transaction reference has already been submitted")
     return payment
@@ -182,6 +184,7 @@ def verify_payment(group, payment_id, reviewer, allocations: list[dict], *, requ
         settle_if_repaid(Loan.objects.get(pk=loan_id))
     record(reviewer, "payment.verified", payment, group=group, request=request, amount=payment.amount,
            allocations=[{"type": c.allocation_type, "amount": c.amount} for c in created])
+    events.payment_decided(payment)
     return payment
 
 
@@ -199,6 +202,7 @@ def reject_payment(group, payment_id, reviewer, reason: str, *, request=None) ->
     payment.save(update_fields=["status", "reviewed_by", "reviewed_at"])
     PaymentReview.objects.create(payment=payment, reviewer=reviewer, decision="rejected", reason=reason)
     record(reviewer, "payment.rejected", payment, group=group, reason=reason, request=request)
+    events.payment_decided(payment, reason)
     return payment
 
 
@@ -225,4 +229,5 @@ def reverse_payment(group, payment_id, actor, reason: str, *, request=None) -> P
         status=Loan.Status.ACTIVE, settled_at=None
     )
     record(actor, "payment.reversed", payment, group=group, reason=reason, request=request, amount=payment.amount)
+    events.payment_decided(payment, reason)
     return payment
