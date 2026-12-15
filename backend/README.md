@@ -22,6 +22,8 @@ $env:VC_DEBUG = "true"
 - With `VC_DEBUG=true`, SMS codes are written to the console log instead of being sent.
 - `runserver` runs on Daphne (ASGI), so WebSockets work in development too.
 
+For sample data in development: `python manage.py seed_demo` (refuses to run unless `VC_DEBUG=true`).
+
 Run the tests:
 
 ```powershell
@@ -182,7 +184,7 @@ defaults are:
 - **The assistant (chatbot):** planned SDD phases.
 - **Subscriptions and plan entitlements:** basic vs paid.
 - **Platform administration:** staff roles, MFA, support tickets, privileged access logging.
-- **The React PWA frontend.**
+- **Officer screens in the web app** (the first version of the React app is in `frontend/`).
 - **A real SMS gateway adapter.**
 - **Late-payment penalties** (OD-08) and **fees**.
 - **Member exit during a cycle** (OD-12). Members with open loans cannot leave or be removed yet.

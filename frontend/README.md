@@ -1,0 +1,70 @@
+# VillageCycle web app
+
+React + TypeScript progressive web app (PWA) for VillageCycle, built with Vite. It talks to the Django
+backend in `../backend` and can be installed on a phone's home screen.
+
+## Run it
+
+Start the backend first (see `../backend/README.md`), on `http://127.0.0.1:8000`. Then:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. In development, Vite forwards `/api` and `/ws` to the backend, so the browser
+sees one site and the session cookie, CSRF token and WebSocket origin check all work as they will in
+production. Set `VC_BACKEND_URL` to point at a backend somewhere else.
+
+To try it with sample data, run `python manage.py seed_demo` in the backend (development only). It creates
+the group "Tiyende Pamodzi" with four members: phones 0970000001 (Alice, administrator), 0970000002 (Bob,
+treasurer), 0970000003 (Carol, member) and 0970000004 (Dan, chairperson). The shared demo password is
+`DEMO_PASSWORD` in `backend/apps/groups/management/commands/seed_demo.py`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm test` | Unit tests (Vitest) |
+| `npm run lint` | Lint (oxlint) |
+| `npm run build` | Type-check and build to `dist/`, including the service worker |
+
+## What is in this first version
+
+| Screen | |
+|---|---|
+| Sign in, create account, reset password | Accepting the Terms and Privacy Notice is part of sign-up. Updated documents must be accepted before the app can be used. |
+| Verify phone | 6-digit SMS code; needed before creating or joining a group |
+| My groups | Groups, roles, and the status of requests to join |
+| Join with a code | Shows the group's rules in plain language before asking to join |
+| Group home | Verified savings, loans owed, payments awaiting the treasurer, what is due. Joining the current cycle by accepting its rules. |
+| Pay | Record a mobile money, bank or cash payment with an optional receipt; list of my payments and their status |
+| Chat | Live group chat, announcements for the committee, reporting, and hide/restore for moderators |
+| Members | Member list; invitation codes and approving requests for officers |
+| Notifications | Live bell with unread count; list; mark as read |
+| Settings | In-app and SMS notification choices, sign out, sign out on every device |
+
+## How it is built
+
+- `src/api/client.ts`: every request. Sends the CSRF token on writes, turns the backend's error format into
+  `ApiError` (with per-field messages), and sends an `Idempotency-Key` on payments so a retried tap cannot
+  record the same money twice.
+- `src/lib/money.ts`: amounts stay exact strings from the API to the screen. They are never turned into
+  floating-point numbers.
+- `src/lib/socket.ts`: WebSockets that reconnect with backoff after a dropped mobile connection, and
+  stop when the server ends access (4401 signed out, 4403 no longer a member).
+- Chat shows a message straight away and confirms it when the server stores it. Each message carries a
+  per-device id, so a resend never duplicates it. After a reconnect the app fetches only what it missed. If
+  WebSockets are blocked, sending falls back to ordinary requests.
+- Data is fetched and cached with TanStack Query. When any request finds the session ended or new terms to
+  accept, the app returns to sign-in or the terms page. Signing in or out clears the previous person's
+  cached data.
+- The service worker caches only the app shell. Balances, payments and chat always come from the server.
+
+## Not built yet
+
+- Officer workflows: verifying payments, loan approval and payout, closing periods, share-out, publishing
+  rules and starting cycles. The backend supports all of these; the screens do not exist yet.
+- Loan applications for members.
+- Offline queueing of payments recorded without a connection.
+- Translations (Bemba, Nyanja, Tonga, Lozi).
+- Proper PNG app icons for older Android versions (an SVG icon is used now).
