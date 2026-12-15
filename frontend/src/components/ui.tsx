@@ -2,6 +2,7 @@ import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ApiError } from '../api/client'
+import { Icon, Icons } from './icons'
 
 export function Field({
   label, hint, error, children,
@@ -58,7 +59,7 @@ export function TopBar({ title, back, right }: { title: string; back?: string; r
     <header className="topbar">
       {back && (
         <Link to={back} className="icon-btn" aria-label="Back">
-          ←
+          <Icon icon={Icons.back} />
         </Link>
       )}
       <h1>{title}</h1>

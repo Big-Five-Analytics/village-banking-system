@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Group, InvitationPreview, MembershipRequest } from '../api/types'
 import { useUser } from '../auth/AuthContext'
+import { Icon, Icons } from '../components/icons'
 import { ErrorNote, Field, Loading, StatusPill, TextField, TopBar, fieldError, formatDate } from '../components/ui'
 import { AppTopBarActions } from './shell'
 
@@ -56,7 +57,7 @@ export function GroupsPage() {
                       <div className="muted small">{rolesLabel(g.my_roles)}</div>
                     </div>
                     {g.status !== 'active' && <StatusPill status={g.status} />}
-                    <span aria-hidden>›</span>
+                    <Icon icon={Icons.chevron} size={20} className="muted" />
                   </Link>
                 </li>
               ))}
@@ -91,8 +92,8 @@ export function GroupsPage() {
         )}
 
         <div className="grid-2">
-          <Link to="/join" className="btn">Join with a code</Link>
-          <Link to="/groups/new" className="btn secondary">Start a group</Link>
+          <Link to="/join" className="btn"><Icon icon={Icons.join} size={20} />Join with a code</Link>
+          <Link to="/groups/new" className="btn secondary"><Icon icon={Icons.add} size={20} />Start a group</Link>
         </div>
       </main>
     </div>

@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 
 import type { AppNotification } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { Icon, Icons } from '../components/icons'
 import { useLiveSocket, type SocketStatus } from '../lib/socket'
 
 interface LiveNotifications {
@@ -59,11 +60,11 @@ export function AppTopBarActions() {
   return (
     <>
       <Link to="/notifications" className="icon-btn" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
-        <span aria-hidden>🔔</span>
+        <Icon icon={Icons.bell} />
         {unread > 0 && <span className="badge">{unread > 99 ? '99+' : unread}</span>}
       </Link>
       <Link to="/settings" className="icon-btn" aria-label="Settings">
-        <span aria-hidden>⚙</span>
+        <Icon icon={Icons.settings} />
       </Link>
     </>
   )
@@ -74,10 +75,10 @@ export function GroupTabs({ groupId }: { groupId: string }) {
   return (
     <div className="tabs">
       <nav aria-label="Group">
-        <NavLink to={base} end><span className="icon" aria-hidden>🏠</span>Home</NavLink>
-        <NavLink to={`${base}/pay`}><span className="icon" aria-hidden>💳</span>Pay</NavLink>
-        <NavLink to={`${base}/chat`}><span className="icon" aria-hidden>💬</span>Chat</NavLink>
-        <NavLink to={`${base}/members`}><span className="icon" aria-hidden>👥</span>Members</NavLink>
+        <NavLink to={base} end><Icon icon={Icons.home} size={24} />Home</NavLink>
+        <NavLink to={`${base}/pay`}><Icon icon={Icons.pay} size={24} />Pay</NavLink>
+        <NavLink to={`${base}/chat`}><Icon icon={Icons.chat} size={24} />Chat</NavLink>
+        <NavLink to={`${base}/members`}><Icon icon={Icons.members} size={24} />Members</NavLink>
       </nav>
     </div>
   )

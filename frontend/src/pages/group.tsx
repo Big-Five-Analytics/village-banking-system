@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { api, newKey } from '../api/client'
 import type { Cycle, Group, MemberPosition, MembershipRequest, Obligation, Payment } from '../api/types'
+import { Icon, Icons } from '../components/icons'
 import { ErrorNote, Field, Loading, StatusPill, TextField, TopBar, fieldError, formatDate } from '../components/ui'
 import { formatMoney, parseAmount } from '../lib/money'
 import { AppTopBarActions, GroupTabs } from './shell'
@@ -346,7 +347,9 @@ export function MembersPage() {
               Invitation code: <strong style={{ fontSize: '1.2rem', letterSpacing: '0.08em' }}>{invitation.code}</strong>
             </div>
           )}
-          <button className="btn secondary" disabled={invite.isPending} onClick={() => invite.mutate()}>Create an invitation code</button>
+          <button className="btn secondary" disabled={invite.isPending} onClick={() => invite.mutate()}>
+            <Icon icon={Icons.invite} size={20} />Create an invitation code
+          </button>
         </div>
       )}
 

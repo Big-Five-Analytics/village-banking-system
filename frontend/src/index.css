@@ -75,8 +75,8 @@ main.page.narrow { padding-bottom: calc(var(--bottom) + 1.5rem); }
   padding: 0.5rem 0.25rem; min-height: 56px;
   color: var(--muted); text-decoration: none; font-size: 0.78rem;
 }
-.tabs a span.icon { font-size: 1.25rem; line-height: 1; }
 .tabs a.active { color: var(--green); font-weight: 600; }
+.tabs a.active .ui-icon { stroke-width: 2.25; }
 
 /* --- Surfaces ------------------------------------------------------------------------------------ */
 
@@ -197,3 +197,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --- Icons: one outline set (src/components/icons.tsx) ------------------------------------------- */
+
+.ui-icon { flex: none; display: block; }
+.with-icon { display: flex; align-items: center; gap: 0.35rem; }
+.chat-status.with-icon { justify-content: center; }
+.icon-tile {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border: 1.5px solid #c4ddd0; border-radius: 12px; color: var(--green); background: var(--card);
+}
+.send-btn { width: 48px; padding: 0; }
+.row-link .ui-icon.muted { color: var(--muted); }

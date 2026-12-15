@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { ApiError, api, newKey } from '../api/client'
 import type { ChatHistory, ChatMessage } from '../api/types'
+import { Icon, Icons } from '../components/icons'
 import { ErrorNote, TopBar, formatDate, formatTime } from '../components/ui'
 import { useLiveSocket } from '../lib/socket'
 import { useGroup, useGroupId } from './group'
@@ -205,7 +206,10 @@ export function ChatPage() {
       <TopBar title={group.data ? `${group.data.name} chat` : 'Chat'} back={`/groups/${groupId}`} right={<AppTopBarActions />} />
       <div className="chat">
         {status !== 'open' && !revoked && (
-          <div className="chat-status" role="status">{status === 'reconnecting' ? 'Reconnecting… messages will still be sent.' : 'Connecting…'}</div>
+          <div className="chat-status with-icon" role="status">
+            {status === 'reconnecting' && <Icon icon={Icons.offline} size={16} />}
+            {status === 'reconnecting' ? 'Reconnecting… messages will still be sent.' : 'Connecting…'}
+          </div>
         )}
         <div className="chat-scroll" ref={scrollRef} onScroll={onScroll}>
           {revoked && <div className="notice error">You are no longer a member of this group, so its chat is closed to you.</div>}
@@ -226,7 +230,9 @@ export function ChatPage() {
                 {divider}
                 <div className={`bubble-row${mine ? ' mine' : ''}`}>
                   <div className={classes} onClick={() => !m.pending && setSelected(selected === m.id ? null : m.id)}>
-                    {m.kind === 'announcement' && <div className="who">📣 Announcement · {m.sender_name}</div>}
+                    {m.kind === 'announcement' && (
+                      <div className="who with-icon"><Icon icon={Icons.announcement} size={16} />Announcement · {m.sender_name}</div>
+                    )}
                     {m.kind !== 'announcement' && !mine && <div className="who">{m.sender_name}</div>}
                     {m.hidden && canModerate && <div className="small muted">Hidden from members:</div>}
                     <div>{m.content}</div>
@@ -242,7 +248,9 @@ export function ChatPage() {
                     <ErrorNote error={actionError} />
                     {!mine && !m.hidden && (
                       <>
-                        <div className="small" style={{ fontWeight: 600, marginBottom: '0.4rem' }}>Report this message</div>
+                        <div className="small with-icon" style={{ fontWeight: 600, marginBottom: '0.4rem' }}>
+                          <Icon icon={Icons.report} size={16} />Report this message
+                        </div>
                         <div className="actions" style={{ marginTop: 0 }}>
                           {REPORT_REASONS.map(([value, label]) => (
                             <button key={value} className="btn secondary small" onClick={() => report(m.id, value)}>{label}</button>
@@ -253,8 +261,8 @@ export function ChatPage() {
                     {canModerate && (
                       <div className="actions">
                         {m.hidden
-                          ? <button className="btn secondary" onClick={() => moderate(m.id, 'restore')}>Restore message</button>
-                          : <button className="btn danger" onClick={() => moderate(m.id, 'hide')}>Hide message</button>}
+                          ? <button className="btn secondary" onClick={() => moderate(m.id, 'restore')}><Icon icon={Icons.restore} size={20} />Restore message</button>
+                          : <button className="btn danger" onClick={() => moderate(m.id, 'hide')}><Icon icon={Icons.hide} size={20} />Hide message</button>}
                       </div>
                     )}
                     {mine && !canModerate && <p className="muted small" style={{ margin: 0 }}>Sent {formatTime(m.created_at)}.</p>}
@@ -286,7 +294,9 @@ export function ChatPage() {
                 }}
               />
             </div>
-            <button className="btn" disabled={!draft.trim() || !myMembership} aria-label="Send">Send</button>
+            <button className="btn send-btn" disabled={!draft.trim() || !myMembership} aria-label="Send">
+              <Icon icon={Icons.send} />
+            </button>
           </form>
         )}
       </div>

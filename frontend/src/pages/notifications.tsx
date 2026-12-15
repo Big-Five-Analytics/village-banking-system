@@ -5,17 +5,13 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import type { AppNotification, NotificationPreference } from '../api/types'
 import { useAuth, useUser } from '../auth/AuthContext'
+import { CATEGORY_ICONS, Icon, Icons } from '../components/icons'
 import { ErrorNote, Loading, TopBar, formatDate, formatTime } from '../components/ui'
 import { useLiveNotifications } from './shell'
 
 interface NotificationList {
   unread_count: number
   notifications: AppNotification[]
-}
-
-const ICONS: Record<string, string> = {
-  payment: '💳', loan: '💰', contribution: '📅', membership: '👥', shareout: '🎉',
-  announcement: '📣', chat: '💬', moderation: '🛡', account: '🔐',
 }
 
 function destination(n: AppNotification): string | null {
@@ -74,7 +70,7 @@ export function NotificationsPage() {
                 <li key={n.id}>
                   <button className="row-link" style={{ width: '100%', border: 0, background: n.read ? 'transparent' : 'var(--green-soft)', textAlign: 'left', cursor: 'pointer' }}
                     onClick={() => open(n)}>
-                    <span aria-hidden style={{ fontSize: '1.3rem' }}>{ICONS[n.category] ?? '•'}</span>
+                    <span className="icon-tile"><Icon icon={CATEGORY_ICONS[n.category] ?? Icons.bell} /></span>
                     <span className="row-main">
                       <span className="row-title" style={{ display: 'block', fontWeight: n.read ? 500 : 700 }}>{n.title}</span>
                       {n.body && <span className="small" style={{ display: 'block' }}>{n.body}</span>}
@@ -157,7 +153,7 @@ export function SettingsPage() {
         </div>
 
         <div className="card stack">
-          <button className="btn secondary block" onClick={() => leave(false)}>Sign out</button>
+          <button className="btn secondary block" onClick={() => leave(false)}><Icon icon={Icons.signOut} size={20} />Sign out</button>
           <button className="btn danger block" onClick={() => leave(true)}>Sign out on every device</button>
           <p className="muted small" style={{ margin: 0 }}>Use this if you lost a phone or think someone else knows your password.</p>
         </div>
