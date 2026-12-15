@@ -1,0 +1,7 @@
+Django==6.1.4
+djangorestframework==3.18.3
+psycopg[binary]==3.3.10
+
+# development and tests
+pytest==9.2.0
+pytest-django==4.14.0
