@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="64" height="64" rx="14" fill="#1f6f50"/>
+  <!-- An outline cycle: savings going round the group and coming back. -->
+  <path d="M46.5 23.5A17 17 0 1 0 49 32" stroke="#f2c14e" stroke-width="4"/>
+  <path d="M41 22.5h6.5V16" stroke="#f2c14e" stroke-width="4"/>
+  <circle cx="32" cy="32" r="6" stroke="#f7f5ef" stroke-width="3.5"/>
+</svg>
